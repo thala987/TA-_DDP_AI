@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KalkuIPK — Kalkulator IP, IPK &amp; Simulasi Target IPK Mahasiswa</title>
+  <meta name="description" content="Kalkulator IPS, IPK kumulatif multi-semester, konversi skala nilai kampus Indonesia, serta simulasi target IPK dan perbaikan nilai untuk mahasiswa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">KalkuIPK</h1>
+            <p class="brand-subtitle">Kalkulator IP, IPK &amp; Simulasi Target Mahasiswa</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="scale-pill" title="Pilih skala bobot nilai kampusmu">
+            <label for="globalScaleSelect" class="sr-only">Skala Nilai</label>
+            <span class="scale-pill-label">Skala:</span>
+            <select id="globalScaleSelect" class="select-compact"></select>
+            <button type="button" id="btnOpenScaleModal" class="btn-icon-subtle" title="Atur atau kustomisasi skala nilai" aria-label="Atur skala nilai">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+
+          <button type="button" id="btnLoadDemo" class="btn btn-ghost btn-sm" title="Isi contoh data mahasiswa 4 semester">
+            Isi Contoh Data
+          </button>
+
+          <div class="dropdown-wrap">
+            <button type="button" id="btnDataMenu" class="btn btn-outline btn-sm" aria-haspopup="true" aria-expanded="false">
+              Data &amp; Ekspor
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="dataMenu" class="dropdown-menu" hidden>
+              <button type="button" id="btnExportJson" class="dropdown-item">Ekspor Backup (.json)</button>
+              <button type="button" id="btnImportJson" class="dropdown-item">Impor Backup (.json)</button>
+              <button type="button" id="btnExportCsv" class="dropdown-item">Ekspor Transkrip (.csv)</button>
+              <button type="button" id="btnPrintReport" class="dropdown-item">Cetak / Simpan PDF</button>
+              <hr class="dropdown-divider" />
+              <button type="button" id="btnResetAll" class="dropdown-item text-danger">Hapus Semua Data</button>
+            </div>
+            <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+          </div>
+
+          <button type="button" id="btnThemeToggle" class="btn-icon" title="Ganti tema Terang/Gelap" aria-label="Ganti tema">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="tab-bar" role="tablist" aria-label="Fitur KalkuIPK">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="menu">
+          <span class="tab-icon" aria-hidden="true">🏠</span>
+          <span>Menu Utama</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ips">
+          <span class="tab-icon" aria-hidden="true">📊</span>
+          <span>1. Hitung IPS</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ipk">
+          <span class="tab-icon" aria-hidden="true">🎓</span>
+          <span>2. Hitung IPK</span>
+          <span id="badgeSemesterCount" class="tab-badge">0 Smt</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="simulasi">
+          <span class="tab-icon" aria-hidden="true">🎯</span>
+          <span>3. Simulasi Target IPK</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Print-only Header -->
+    <div class="print-only print-header">
+      <h2>Ringkasan Transkrip &amp; Simulasi Akademik — KalkuIPK</h2>
+      <p id="printMeta"></p>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-container">
+      <!-- ==================== MENU UTAMA (START) ==================== -->
+      <section id="tab-menu" class="tab-panel active" role="tabpanel">
+        <div class="card menu-hero">
+          <span class="status-pill status-primary">START • Alur Program KalkuIPK</span>
+          <h2 class="menu-hero-title">Tampilkan Menu Utama: Pilih Perhitungan (1 / 2 / 3)</h2>
+          <p class="card-desc">Pilih salah satu menu di bawah ini. Setelah hasil &amp; predikat tampil, kamu bisa memilih <strong>Hitung Lagi?</strong> untuk kembali ke Menu Utama atau mengakhiri sesi.</p>
+
+          <div class="menu-choice-grid">
+            <button type="button" class="menu-choice-card" data-goto-tab="ips">
+              <span class="menu-num mono">1</span>
+              <div class="menu-choice-body">
+                <strong>Hitung IPS (Indeks Prestasi Semester)</strong>
+                <p>Input daftar matkul (Nama, SKS, Nilai Huruf) → panggil <code>konversi_nilai()</code> &amp; hitung Total Mutu / Total SKS → <code>tentukan_status_ipk(hasil)</code>.</p>
+              </div>
+              <span class="menu-arrow">Pilih Menu 1 →</span>
+            </button>
+
+            <button type="button" class="menu-choice-card" data-goto-tab="ipk">
+              <span class="menu-num mono">2</span>
+              <div class="menu-choice-body">
+                <strong>Hitung IPK (Indeks Prestasi Kumulatif)</strong>
+                <p>Input IPK Lama, SKS Lama, &amp; Data Semester Baru (atau riwayat lengkap) → hitung Total Mutu Kumulatif / Total SKS Kumulatif → <code>tentukan_status_ipk(hasil)</code>.</p>
+              </div>
+              <span class="menu-arrow">Pilih Menu 2 →</span>
+            </button>
+
+            <button type="button" class="menu-choice-card" data-goto-tab="simulasi">
+              <span class="menu-num mono">3</span>
+              <div class="menu-choice-body">
+                <strong>Simulasi Target IPK</strong>
+                <p>Input IPK Saat Ini, SKS Ditempuh, SKS Rencana, &amp; Target IPK → hitung Minimal IPS &amp; cek kondisi <code>Minimal IPS &lt;= 4.00</code>.</p>
+              </div>
+              <span class="menu-arrow">Pilih Menu 3 →</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 1: KALKULATOR IPS ==================== -->
+      <section id="tab-ips" class="tab-panel" role="tabpanel" hidden>
+        <div class="dashboard-grid">
+          <div class="panel-main">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Daftar Mata Kuliah Semester Ini</h2>
+                  <p class="card-desc">Masukkan SKS dan nilai huruf (atau aktifkan mode angka 0–100 untuk konversi otomatis).</p>
+                </div>
+                <div class="card-actions no-print">
+                  <label class="toggle-chip" title="Konversi otomatis nilai angka 0-100 ke huruf">
+                    <input type="checkbox" id="ipsScoreModeToggle" />
+                    <span>Input Nilai Angka</span>
+                  </label>
+                  <button type="button" id="btnAddIpsCourse" class="btn btn-primary btn-sm">+ Tambah Matkul</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="course-table" id="ipsTable">
+                  <thead>
+                    <tr>
+                      <th class="col-no">#</th>
+                      <th class="col-name">Nama Mata Kuliah</th>
+                      <th class="col-sks">SKS</th>
+                      <th class="col-score ips-score-col" hidden>Angka</th>
+                      <th class="col-grade">Nilai</th>
+                      <th class="col-weight">Bobot</th>
+                      <th class="col-mutu">Mutu (SKS×Bobot)</th>
+                      <th class="col-act no-print"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ipsTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="table-footer no-print">
+                <div class="quick-add-row">
+                  <button type="button" id="btnAddIpsCourseFooter" class="btn btn-ghost btn-sm">+ Tambah Baris</button>
+                  <button type="button" id="btnClearIps" class="btn btn-ghost btn-sm text-muted">Kosongkan</button>
+                </div>
+                <div class="save-to-ipk-group">
+                  <input type="text" id="ipsSaveLabel" class="input-sm" placeholder="Nama semester (mis. Smt 5)" value="Semester Baru" />
+                  <button type="button" id="btnSaveIpsToHistory" class="btn btn-secondary btn-sm">
+                    Simpan ke Riwayat IPK →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel-side">
+            <div class="card metric-hero-card">
+              <span class="metric-eyebrow">Indeks Prestasi Semester (IPS)</span>
+              <div class="metric-hero-row">
+                <span id="ipsValue" class="metric-hero-number mono">0.00</span>
+                <span class="metric-max mono">/ 4.00</span>
+              </div>
+              <div id="ipsStatusBadge" class="status-pill status-neutral">Belum ada data</div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="ipsProgressBar" class="progress-fill" style="width: 0%"></div>
+              </div>
+
+              <div class="mini-stats-grid">
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Total SKS</span>
+                  <strong id="ipsTotalSks" class="mini-stat-val mono">0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Total Mutu</span>
+                  <strong id="ipsTotalMutu" class="mini-stat-val mono">0.00</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Mata Kuliah</span>
+                  <strong id="ipsCourseCount" class="mini-stat-val mono">0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Jatah SKS*</span>
+                  <strong id="ipsMaxSksNext" class="mini-stat-val mono">-</strong>
+                </div>
+              </div>
+              <p class="footnote">*Estimasi batas pengambilan SKS semester berikutnya berdasarkan standar umum PTN/PTS (kebijakan tiap kampus dapat berbeda).</p>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title-sm">Referensi Bobot Skala Aktif</h3>
+              <div id="ipsScaleReference" class="scale-ref-grid"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="flow-loop-bar no-print">
+          <div class="flow-loop-info">
+            <strong>Hitung Lagi?</strong>
+            <span>Kembali ke Menu Utama (Ya) atau akhiri sesi perhitungan (Tidak / END).</span>
+          </div>
+          <div class="flow-loop-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-loop-action="yes">Ya, Hitung Lagi (Menu Utama)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-loop-action="no">Tidak, Selesai (END)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: KALKULATOR IPK KUMULATIF ==================== -->
+      <section id="tab-ipk" class="tab-panel" role="tabpanel" hidden>
+        <!-- Quick Flow Card matching Flowchart Menu 2 -->
+        <div class="card quick-ipk-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hitung Cepat IPK (IPK Lama, SKS Lama, &amp; Data Semester Baru)</h2>
+              <p class="card-desc">Masukkan IPK &amp; SKS sebelumnya ditambah data semester baru untuk menghitung Total Mutu Kumulatif / Total SKS Kumulatif.</p>
+            </div>
+            <button type="button" id="btnUseIpsFromMenu1" class="btn btn-outline btn-sm no-print">
+              ↻ Ambil Data dari Menu 1 (IPS)
+            </button>
+          </div>
+          <div class="quick-ipk-grid">
+            <div class="field">
+              <label for="quickOldIpk">IPK Lama</label>
+              <input type="number" id="quickOldIpk" min="0" max="4" step="0.01" value="3.50" />
+            </div>
+            <div class="field">
+              <label for="quickOldSks">SKS Lama</label>
+              <input type="number" id="quickOldSks" min="0" max="250" step="1" value="60" />
+            </div>
+            <div class="field">
+              <label for="quickNewIps">IPS Semester Baru</label>
+              <input type="number" id="quickNewIps" min="0" max="4" step="0.01" value="3.75" />
+            </div>
+            <div class="field">
+              <label for="quickNewSks">SKS Semester Baru</label>
+              <input type="number" id="quickNewSks" min="0" max="40" step="1" value="20" />
+            </div>
+            <div class="quick-ipk-result">
+              <span class="kpi-label">Skor Akhir IPK &amp; Predikat</span>
+              <div class="quick-ipk-score-row">
+                <strong id="quickIpkResultVal" class="mono">3.56</strong>
+                <span id="quickIpkStatusBadge" class="status-pill status-success">Dengan Pujian (Cum Laude)</span>
+              </div>
+              <small id="quickIpkFormulaDetail" class="field-hint mono">Mutu Kumulatif: 285.00 / 80 SKS</small>
+            </div>
+          </div>
+        </div>
+        <!-- Top Summary Cards -->
+        <div class="kpi-strip">
+          <div class="card kpi-card kpi-primary">
+            <span class="kpi-label">IPK Kumulatif</span>
+            <div class="kpi-val-row">
+              <strong id="ipkValue" class="kpi-val mono">0.00</strong>
+              <span class="kpi-sub mono">/ 4.00</span>
+            </div>
+            <span id="ipkPredicateBadge" class="status-pill status-neutral">Belum ada data</span>
+          </div>
+
+          <div class="card kpi-card">
+            <span class="kpi-label">Total SKS Terhitung</span>
+            <strong id="ipkTotalSks" class="kpi-val mono">0</strong>
+            <span id="ipkSksDetail" class="kpi-helper">0 semester tercatat</span>
+          </div>
+
+          <div class="card kpi-card">
+            <span class="kpi-label">Total Angka Mutu</span>
+            <strong id="ipkTotalMutu" class="kpi-val mono">0.00</strong>
+            <span id="ipkRetakeInfo" class="kpi-helper">Tidak ada matkul mengulang</span>
+          </div>
+
+          <div class="card kpi-card">
+            <span class="kpi-label">IPS Terakhir &amp; Tertinggi</span>
+            <div class="kpi-dual">
+              <div>
+                <small>Terakhir</small>
+                <strong id="ipkLastIps" class="mono">-</strong>
+              </div>
+              <div>
+                <small>Tertinggi</small>
+                <strong id="ipkBestIps" class="mono">-</strong>
+              </div>
+            </div>
+            <span id="ipkTrendNote" class="kpi-helper">Pantau tren tiap semester</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel-main">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Riwayat Semester &amp; Mata Kuliah</h2>
+                  <p class="card-desc">Kelola detail per mata kuliah atau masukkan ringkasan SKS &amp; IPS semester lama secara cepat.</p>
+                </div>
+                <div class="card-actions no-print">
+                  <button type="button" id="btnAddSummarySemester" class="btn btn-outline btn-sm">+ Input Ringkas</button>
+                  <button type="button" id="btnAddDetailSemester" class="btn btn-primary btn-sm">+ Tambah Semester</button>
+                </div>
+              </div>
+
+              <div class="retake-banner no-print">
+                <div class="retake-banner-text">
+                  <strong>Kebijakan Mata Kuliah Mengulang:</strong>
+                  <span id="retakePolicyHelp">Nilai yang ditandai "Mengulang (Diganti)" tidak dihitung ganda dalam total SKS &amp; IPK.</span>
+                </div>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="ipkIncludeFailedToggle" checked />
+                  <span>Hitung Nilai E/Tidak Lulus di IPK</span>
+                </label>
+              </div>
+
+              <div id="semestersList" class="semesters-stack"></div>
+            </div>
+          </div>
+
+          <aside class="panel-side">
+            <div class="card">
+              <div class="card-header-compact">
+                <h3 class="card-title-sm">Grafik Tren IPS &amp; IPK</h3>
+                <div class="chart-legend">
+                  <span class="legend-item"><i class="dot dot-ips"></i>IPS</span>
+                  <span class="legend-item"><i class="dot dot-ipk"></i>IPK</span>
+                </div>
+              </div>
+              <div id="trendChartContainer" class="chart-box">
+                <p class="empty-chart-msg">Tambahkan minimal 1 semester untuk melihat grafik tren.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title-sm">Distribusi SKS per Nilai</h3>
+              <div id="gradeDistContainer" class="dist-list">
+                <p class="empty-chart-msg">Distribusi nilai muncul dari semester mode detail mata kuliah.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title-sm">Acuan Predikat Kelulusan</h3>
+              <ul class="predicate-list">
+                <li>
+                  <span class="pred-range mono">3.51 – 4.00</span>
+                  <span><strong>Dengan Pujian (Cum Laude)</strong><small>Umumnya tanpa nilai C/D/E &amp; lulus tepat waktu</small></span>
+                </li>
+                <li>
+                  <span class="pred-range mono">3.01 – 3.50</span>
+                  <span><strong>Sangat Memuaskan</strong><small>Standar kuat untuk beasiswa &amp; karier</small></span>
+                </li>
+                <li>
+                  <span class="pred-range mono">2.76 – 3.00</span>
+                  <span><strong>Memuaskan</strong><small>Memenuhi syarat umum kelulusan S1/D4</small></span>
+                </li>
+                <li>
+                  <span class="pred-range mono">2.00 – 2.75</span>
+                  <span><strong>Cukup / Lulus</strong><small>Perhatikan syarat minimal prodi</small></span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        <div class="flow-loop-bar no-print">
+          <div class="flow-loop-info">
+            <strong>Hitung Lagi?</strong>
+            <span>Kembali ke Menu Utama (Ya) atau akhiri sesi perhitungan (Tidak / END).</span>
+          </div>
+          <div class="flow-loop-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-loop-action="yes">Ya, Hitung Lagi (Menu Utama)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-loop-action="no">Tidak, Selesai (END)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SIMULASI TARGET IPK ==================== -->
+      <section id="tab-simulasi" class="tab-panel" role="tabpanel" hidden>
+        <div class="sim-grid">
+          <!-- Left: Target IPK Calculator -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">1. Simulasi Target IPK</h2>
+                <p class="card-desc">Hitung minimal IPS yang perlu kamu raih pada sisa SKS agar mencapai target IPK impian.</p>
+              </div>
+              <button type="button" id="btnSyncFromIpk" class="btn btn-outline btn-sm no-print" title="Ambil IPK & SKS dari Tab IPK Kumulatif">
+                ↻ Sinkron dari Data IPK
+              </button>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="simCurrentIpk">IPK Saat Ini</label>
+                <input type="number" id="simCurrentIpk" min="0" max="4" step="0.01" value="3.25" />
+              </div>
+              <div class="field">
+                <label for="simCurrentSks">SKS Sudah Ditempuh</label>
+                <input type="number" id="simCurrentSks" min="0" max="250" step="1" value="80" />
+              </div>
+              <div class="field">
+                <label for="simTargetIpk">Target IPK Akhir</label>
+                <input type="number" id="simTargetIpk" min="0" max="4" step="0.01" value="3.51" />
+                <div class="preset-chips no-print">
+                  <button type="button" class="chip-btn" data-target="3.00">3.00</button>
+                  <button type="button" class="chip-btn" data-target="3.25">3.25</button>
+                  <button type="button" class="chip-btn" data-target="3.51">Cum Laude (3.51)</button>
+                  <button type="button" class="chip-btn" data-target="3.75">3.75</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="simRemainingSks">Sisa SKS yang Akan Diambil</label>
+                <input type="number" id="simRemainingSks" min="1" max="160" step="1" value="64" />
+                <span class="field-hint">Misal total lulus 144 SKS → sisa = 144 − SKS ditempuh</span>
+              </div>
+            </div>
+
+            <!-- Target Result Panel -->
+            <div id="simTargetResult" class="sim-result-box"></div>
+
+            <!-- Interactive Remaining SKS Planner -->
+            <div class="sub-section">
+              <h3 class="card-title-sm">Simulasi Sebaran Nilai pada Sisa SKS</h3>
+              <p class="card-desc">Geser atau atur proporsi nilai yang kamu perkirakan untuk <strong id="plannerTotalSksLabel">64</strong> SKS tersisa:</p>
+              <div class="planner-sliders">
+                <div class="planner-row">
+                  <label for="planSksA">SKS Nilai A (4.00)</label>
+                  <input type="range" id="planSksA" min="0" max="64" value="40" />
+                  <span id="planSksAVal" class="mono planner-val">40 SKS</span>
+                </div>
+                <div class="planner-row">
+                  <label for="planSksB">SKS Nilai B (3.00)</label>
+                  <input type="range" id="planSksB" min="0" max="64" value="24" />
+                  <span id="planSksBVal" class="mono planner-val">24 SKS</span>
+                </div>
+                <div class="planner-row">
+                  <label>SKS Nilai C (2.00) <small>(Sisa)</small></label>
+                  <div class="planner-bar-static"><div id="planSksCBar" class="planner-bar-fill"></div></div>
+                  <span id="planSksCVal" class="mono planner-val">0 SKS</span>
+                </div>
+              </div>
+              <div class="planner-summary">
+                <div>
+                  <span>Proyeksi IPS Sisa SKS:</span>
+                  <strong id="planProjectedIps" class="mono">3.63</strong>
+                </div>
+                <div>
+                  <span>Proyeksi IPK Akhir:</span>
+                  <strong id="planProjectedIpk" class="mono">3.42</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Retake & Next Semester What-If -->
+          <div class="sim-side-stack">
+            <!-- Retake Simulator -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">2. Simulasi Mengulang Mata Kuliah</h2>
+                  <p class="card-desc">Lihat seberapa besar IPK naik jika mengulang mata kuliah bernilai C/D/E.</p>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="retakeSks">SKS Matkul</label>
+                  <input type="number" id="retakeSks" min="1" max="12" value="3" />
+                </div>
+                <div class="field">
+                  <label for="retakeOldGrade">Nilai Lama</label>
+                  <select id="retakeOldGrade"></select>
+                </div>
+                <div class="field">
+                  <label for="retakeNewGrade">Target Nilai Baru</label>
+                  <select id="retakeNewGrade"></select>
+                </div>
+              </div>
+
+              <div id="retakeSimResult" class="retake-result-box"></div>
+            </div>
+
+            <!-- Next Semester What-If Sandbox -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">3. Skenario KRS Semester Depan</h2>
+                  <p class="card-desc">Uji rencana mata kuliah semester depan &amp; dampaknya ke IPK.</p>
+                </div>
+                <button type="button" id="btnAddWhatIfCourse" class="btn btn-primary btn-sm no-print">+ Matkul</button>
+              </div>
+
+              <div class="scenario-presets no-print">
+                <span>Ubah semua prediksi ke:</span>
+                <button type="button" class="chip-btn" data-whatif-preset="optimis">Optimis (A)</button>
+                <button type="button" class="chip-btn" data-whatif-preset="realistis">Realistis (B+/AB)</button>
+                <button type="button" class="chip-btn" data-whatif-preset="aman">Aman (B)</button>
+              </div>
+
+              <div id="whatIfList" class="whatif-list"></div>
+
+              <div class="whatif-summary">
+                <div class="whatif-stat">
+                  <span>Prediksi IPS Depan</span>
+                  <strong id="whatIfIps" class="mono">0.00</strong>
+                </div>
+                <div class="whatif-stat">
+                  <span>Proyeksi IPK Baru</span>
+                  <strong id="whatIfNewIpk" class="mono">0.00</strong>
+                </div>
+                <div class="whatif-stat">
+                  <span>Perubahan IPK</span>
+                  <strong id="whatIfDelta" class="mono">+0.00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-loop-bar no-print">
+          <div class="flow-loop-info">
+            <strong>Hitung Lagi?</strong>
+            <span>Kembali ke Menu Utama (Ya) atau akhiri sesi perhitungan (Tidak / END).</span>
+          </div>
+          <div class="flow-loop-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-loop-action="yes">Ya, Hitung Lagi (Menu Utama)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-loop-action="no">Tidak, Selesai (END)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== END SCREEN ==================== -->
+      <section id="tab-end" class="tab-panel" role="tabpanel" hidden>
+        <div class="card end-card">
+          <span class="status-pill status-success">END • Sesi Selesai</span>
+          <h2>Terima Kasih Telah Menggunakan KalkuIPK</h2>
+          <p class="card-desc">Seluruh perhitungan Anda tetap tersimpan aman di browser ini. Anda dapat mencetak ringkasan atau memulai sesi perhitungan baru kapan saja.</p>
+          <div id="endSummaryBox" class="end-summary-box"></div>
+          <div class="end-actions">
+            <button type="button" id="btnRestartFromEnd" class="btn btn-primary">START — Kembali ke Menu Utama</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer no-print">
+      <div class="footer-inner">
+        <span><strong>KalkuIPK</strong> — Semua perhitungan berjalan lokal di browsermu (tersimpan otomatis).</span>
+        <span>Rumus: <code>IP = Σ(SKS × Bobot) / Σ(SKS)</code></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scale Customization Modal -->
+  <div id="scaleModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="scaleModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="scaleModalTitle">Pengaturan Skala Bobot Nilai</h2>
+        <button type="button" id="btnCloseScaleModal" class="btn-icon-subtle" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="card-desc">Pilih preset skala kampus atau sesuaikan bobot &amp; batas nilai angka (0–100) di bawah ini.</p>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="modalScalePreset">Preset Skala Kampus</label>
+          <select id="modalScalePreset"></select>
+        </div>
+        <div class="table-wrap">
+          <table class="course-table compact-table">
+            <thead>
+              <tr>
+                <th>Huruf</th>
+                <th>Bobot (0–4.00)</th>
+                <th>Min. Angka</th>
+                <th>Lulus?</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="scaleEditorTbody"></tbody>
+          </table>
+        </div>
+        <button type="button" id="btnAddScaleRow" class="btn btn-ghost btn-sm" style="margin-top: 8px;">+ Tambah Tingkat Huruf</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnResetScaleDefault" class="btn btn-ghost btn-sm">Reset Preset</button>
+        <button type="button" id="btnSaveCustomScale" class="btn btn-primary btn-sm">Simpan &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
